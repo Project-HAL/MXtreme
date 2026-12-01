@@ -244,10 +244,12 @@ def activity_scan_results(data: dict, savepath: str, savefilename: str = None):
         # Amplitude
         amp_df = spike_data.groupby("electrode").apply(lambda g: np.abs(np.percentile(g["amplitude"], 90) * lsb * 1e6)).reset_index(name="amplitude_90")
 
-        # Active electrodes
-        total_elecs = len(np.unique(list(spike_data["electrode"])))
-        active_elecs = len(np.unique(active_electrodes["electrode"]))
-        percent_active = active_elecs / (total_elecs) * 100
+        # Active electrodes, as a share of every electrode the scan recorded from. The mapping
+        # lists each recorded electrode, silent ones included; the spike table only has those
+        # that spiked at least once, which would make the share depend on the detector's noise.
+        total_elecs = channel_map["electrode"].nunique()
+        active_elecs = active_electrodes["electrode"].nunique()
+        percent_active = active_elecs / total_elecs * 100 if total_elecs else 0.0
 
         # Create figure
 
