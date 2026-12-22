@@ -45,6 +45,12 @@ Transaction log
 .. automodule:: mxtreme.transactions
    :members:
 
+Chip inventory
+--------------
+
+.. automodule:: mxtreme.chips
+   :members:
+
 Path resolution
 ---------------
 

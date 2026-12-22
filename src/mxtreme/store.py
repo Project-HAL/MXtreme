@@ -372,6 +372,28 @@ def list_platings(config) -> list[Plating]:
     return sorted(platings, key=lambda p: p.plate_date, reverse=True)
 
 
+def create_plating(config, batch: Batch | str, plate_date) -> Plating:
+    """Give a plating its directory in the recordings tree, and return it.
+
+    A plating exists in the store when its directory does -- that is all :func:`list_platings`
+    reads. A scan or an ingest makes the directory as it files its first recording; this is for
+    declaring a batch before anything has been recorded from it, so that it can be listed and
+    chosen. Nothing else is written. Creating a plating that already exists is not an error:
+    the one there is returned, untouched.
+
+    :param config: The :class:`~mxtreme.config.Config` describing the managed store.
+    :param batch: The batch, or its id.
+    :param plate_date: The day it was plated, ``YYMMDD``.
+    :returns: The plating, as :func:`list_platings` would list it.
+    :raises ValueError: If the batch id or the plate date is not a valid one.
+    :raises OSError: If the directory cannot be made.
+    """
+    batch = Batch.parse(batch)
+    path = config.recordings_dir / plating_dirname(batch, plate_date)
+    path.mkdir(parents=True, exist_ok=True)
+    return Plating(batch=batch, plate_date=_validate_plate_date(plate_date), path=path)
+
+
 def recording_kind(h5_path: str | Path) -> str:
     """What a file in the recordings tree is, from its name -- see :data:`RECORDING_KINDS`.
 
