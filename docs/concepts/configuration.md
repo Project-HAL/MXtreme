@@ -25,6 +25,9 @@ later stage reads back from there. The structure is as follows:
 ├── analysis/                      per-culture summary CSVs, plots, PDF reports
 │   ├── <category>/<batch_id>/<chip>/well<N>/<culture_id>_<name>.csv
 │   └── reports/<slug>_report.pdf
+├── chips/                         the chip inventory
+│   ├── inventory.csv              one row per chip: type, state, location, notes, recorded uses
+│   └── transactions.jsonl         the inventory's own journal
 ├── incoming/                      a front end's staging area for files on their way in (not registered)
 ├── trash/                         what remove_recording took out, at its store-relative path
 ├── registry.csv                   index of every raw file and recording in the store
@@ -118,6 +121,7 @@ subtree:
 | {attr}`~mxtreme.config.Config.incoming_dir` | `data_root/incoming` |
 | {attr}`~mxtreme.config.Config.trash_dir` | `data_root/trash` |
 | {attr}`~mxtreme.config.Config.transactions_path` | `data_root/transactions.jsonl` |
+| {attr}`~mxtreme.config.Config.chips_dir` | `data_root/chips` |
 
 These are what you hand to the functions that write.
 
@@ -268,3 +272,16 @@ store-relative paths, so a removal is undone by moving them back and running
 {func}`mxtreme.io.rebuild_registry`. Pass `purge=True` to delete outright, `dry_run=True` to see
 what would go, `derived=False` to keep the derivatives. The usual reason is an aborted or empty
 scan that would otherwise sit in the tree forever and fail every analysis pointed at it.
+
+## The chip inventory
+
+A chip is re-plated batch after batch until it is retired. `chips/inventory.csv`
+({mod}`mxtreme.chips`) holds what people record about each one: type, state, location, notes, the
+date of its first use, and its uses in order as free text. `chips/transactions.jsonl` journals
+every change to that table with the old and new values.
+
+What the store itself knows is never copied into the table. Every plating a chip was recorded in
+has a `chip_*` directory for it, and {func}`mxtreme.chips.tracker` reads those on every call and
+lays them beside the recorded uses: a plating a recorded use already names
+({func}`mxtreme.chips.same_batch`) is that use, any other is one more, and a chip nobody entered
+appears with a row of defaults. So recording a chip in a new batch is what counts the use.

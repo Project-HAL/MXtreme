@@ -82,6 +82,12 @@ class Config:
         a chip's device kind) -- see :mod:`mxtreme.transactions`."""
         return self.data_root / "transactions.jsonl"
 
+    @property
+    def chips_dir(self) -> Path:
+        """Where the chip inventory is kept: the table of chips the lab has and the log of every
+        change made to it -- see :mod:`mxtreme.chips`."""
+        return self.data_root / "chips"
+
     @classmethod
     def from_toml(cls, path: str | Path) -> Config:
         """Build a :class:`Config` from a TOML file.

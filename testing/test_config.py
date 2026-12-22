@@ -20,6 +20,7 @@ def test_from_toml_resolves_directories(tmp_path):
     assert cfg.burst_data_dir == cfg.data_root / "burst_data"
     assert cfg.analysis_dir == cfg.data_root / "analysis"
     assert cfg.registry_path == cfg.data_root / "registry.csv"
+    assert cfg.chips_dir == cfg.data_root / "chips"
 
 
 def test_from_toml_missing_file_raises(tmp_path):
