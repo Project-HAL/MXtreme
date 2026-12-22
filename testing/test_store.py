@@ -142,6 +142,36 @@ def test_list_platings_survives_a_missing_recordings_dir(tmp_path):
     assert store.list_platings(Config(data_root=tmp_path / "nowhere")) == []
 
 
+def test_create_plating_makes_what_list_platings_reads(tmp_path):
+    config = Config(data_root=tmp_path)  # no recordings directory yet: it is made on the way
+
+    plating = store.create_plating(config, BATCH, "260810")
+
+    assert plating.path == config.recordings_dir / store.plating_dirname(BATCH, 260810)
+    assert plating.path.is_dir()
+    assert (plating.batch.id, plating.plate_date) == (BATCH, 260810)
+    assert store.list_platings(config) == [plating]
+
+
+def test_create_plating_leaves_an_existing_plating_as_it_is(tmp_path):
+    config = Config(data_root=tmp_path)
+    first = store.create_plating(config, BATCH, 260810)
+    (first.path / store.chip_dirname("M1", "P001234")).mkdir()
+
+    again = store.create_plating(config, store.Batch.parse(BATCH), 260810)
+
+    assert again == first
+    assert again.chips() == ["P001234"]
+
+
+@pytest.mark.parametrize(("batch", "plate_date"), [("notabatchid", 260810), (BATCH, "26081"), (BATCH, "yesterday")])
+def test_create_plating_refuses_a_bad_name_and_makes_nothing(tmp_path, batch, plate_date):
+    config = Config(data_root=tmp_path)
+    with pytest.raises(ValueError):
+        store.create_plating(config, batch, plate_date)
+    assert not config.recordings_dir.exists()
+
+
 def test_plating_chips_lists_the_chip_directories(tmp_path):
     config = Config(data_root=tmp_path)
     plating_dir = config.recordings_dir / store.plating_dirname(BATCH, 260810)
